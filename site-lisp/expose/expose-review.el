@@ -14,7 +14,7 @@
 
 (defvar expose-provider-default)
 
-(defcustom expose-review-provider-timeout-seconds 180
+(defcustom expose-review-provider-timeout-seconds 600
   "Seconds to wait for an AI review provider before failing the review."
   :type 'integer
   :group 'expose-review)

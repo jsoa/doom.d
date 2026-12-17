@@ -113,6 +113,24 @@ silently stop recording without any test noticing."
       (should popup-shown)
       (should-not action-buffer-shown))))
 
+(ert-deftest expose-review-region-test-source-sessions-quiet-outside-a-git-repo ()
+  "Opening a file in a non-git project must not signal.
+
+The passive source mode runs on every `find-file'; the store lookup it
+reaches raises a `user-error' when git can't resolve the project, which
+used to surface to the user as a failure to open the file."
+
+  (with-temp-buffer
+    (setq buffer-file-name "/tmp/not-a-repo/file.py")
+    (cl-letf (((symbol-function 'expose-review-region-current-project-root)
+               (lambda () "/tmp/not-a-repo/"))
+              ((symbol-function 'expose-review-region-source-current-file)
+               (lambda () "file.py"))
+              ((symbol-function 'expose-review-region-active-sessions)
+               (lambda (_root)
+                 (user-error "Expose region review requires a git repository"))))
+      (should-not (expose-review-region-source-sessions)))))
+
 (provide 'expose-review-region-test)
 
 ;;; expose-review-region-test.el ends here

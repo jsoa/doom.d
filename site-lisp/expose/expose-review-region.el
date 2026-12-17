@@ -1221,7 +1221,14 @@ the time a response arrives may be anywhere."
     (expose-review-region-buffer-file)))
 
 (defun expose-review-region-source-sessions ()
-  "Return active region review sessions for current buffer."
+  "Return active region review sessions for current buffer.
+
+Runs passively on every `find-file' via
+`expose-review-region-source-global-mode', so a file in a project that
+isn't a git repository (where there is no region-review store to read)
+simply has no sessions rather than signalling a `user-error' at the
+user for merely opening a file. Commands that actually start or manage
+a review still report that error themselves."
 
   (when-let* ((file-name
                buffer-file-name)
@@ -1232,12 +1239,14 @@ the time a response arrives may be anywhere."
               (file
                (expose-review-region-source-current-file)))
 
-    (seq-filter
-     (lambda (session)
-       (string=
-        file
-        (plist-get session :file)))
-     (expose-review-region-active-sessions project-root))))
+    (condition-case nil
+        (seq-filter
+         (lambda (session)
+           (string=
+            file
+            (plist-get session :file)))
+         (expose-review-region-active-sessions project-root))
+      (user-error nil))))
 
 (defun expose-review-region-source-add-range-overlay (session)
   "Add subtle full-region overlay for SESSION."
